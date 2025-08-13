@@ -1,0 +1,70 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+
+local torso = character:WaitForChild("Torso")
+local head = character:WaitForChild("Head")
+local leftLeg = character:WaitForChild("Left Leg")
+local rightLeg = character:WaitForChild("Right Leg")
+
+-- Remove original arms
+local leftArm = character:FindFirstChild("Left Arm")
+if leftArm then leftArm:Destroy() end
+
+local rightArm = character:FindFirstChild("Right Arm")
+if rightArm then rightArm:Destroy() end
+
+-- Create raised arms welded to torso
+local function createRaisedArm(name, offset, rotation)
+    local armPart = Instance.new("Part")
+    armPart.Name = name
+    armPart.Size = Vector3.new(1, 3, 1)
+    armPart.BrickColor = BrickColor.new("Bright green")
+    armPart.Material = Enum.Material.Foil
+    armPart.CanCollide = false
+    armPart.Parent = character
+
+    armPart.CFrame = torso.CFrame * CFrame.new(offset) * CFrame.Angles(unpack(rotation))
+
+    local weld = Instance.new("WeldConstraint")
+    weld.Part0 = torso
+    weld.Part1 = armPart
+    weld.Parent = armPart
+
+    return armPart
+end
+
+local leftOffset = Vector3.new(-1.5, 0.5, 0)
+local rightOffset = Vector3.new(1.5, 0.5, 0)
+local raisedRotation = {math.rad(-45), 0, 0}
+
+local leftRaisedArm = createRaisedArm("LeftRaisedArm", leftOffset, raisedRotation)
+local rightRaisedArm = createRaisedArm("RightRaisedArm", rightOffset, raisedRotation)
+
+-- Change skin color to green for all body parts
+local greenColor = BrickColor.new("Bright green")
+
+for _, partName in ipairs({"Head", "Torso", "Left Leg", "Right Leg"}) do
+    local part = character:FindFirstChild(partName)
+    if part then
+        part.BrickColor = greenColor
+        part.Material = Enum.Material.Foil
+    end
+end
+
+-- Change face decal to Roblox zombie drool face
+local zombieFaceId = "http://www.roblox.com/asset/?id=6023426915"
+
+-- Remove any existing face decals
+for _, decal in ipairs(head:GetChildren()) do
+    if decal:IsA("Decal") and decal.Name == "face" then
+        decal:Destroy()
+    end
+end
+
+-- Add the zombie face decal
+local faceDecal = Instance.new("Decal")
+faceDecal.Name = "face"
+faceDecal.Texture = zombieFaceId
+faceDecal.Face = Enum.NormalId.Front
+faceDecal.Parent = head
